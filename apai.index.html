@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сақtyq muғаLim - Мұғалім көмекшісі</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen text-gray-800">
+
+    <!-- Жоғарғы навигация -->
+    <header class="bg-indigo-600 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="bg-white text-indigo-600 p-2.5 rounded-xl shadow-inner font-bold text-xl tracking-wider">
+                    <i class="fa-solid fa-shield-halved mr-1"></i>Сақtyq
+                </div>
+                <span class="text-xl font-medium tracking-wide">muғаLim</span>
+            </div>
+            <div class="text-sm bg-indigo-700 px-4 py-2 rounded-lg border border-indigo-500/30">
+                <i class="fa-regular fa-calendar mr-2"></i>Ұстаздарға арналған цифрлық қоржын
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Сол жақ блок: Файл сақтау беті -->
+        <section class="lg:col-span-1 bg-white p-6 rounded-2xl shadow-sm border border-gray-100 h-fit">
+            <h2 class="text-xl font-bold text-gray-900 mb-6 flex items-center">
+                <i class="fa-solid fa-cloud-arrow-up text-indigo-600 mr-2"></i> Жаңа файл сақтау
+            </h2>
+            <form id="fileForm" onsubmit="saveFile(event)" class="space-y-5">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Файл санаты</label>
+                    <select id="fileCategory" required class="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none bg-gray-50 text-sm">
+                        <option value="БЖБ">БЖБ (Бөлім бойынша жиынтық бағалау)</option>
+                        <option value="ТЖБ">ТЖБ (Тоқсандық жиынтық бағалау)</option>
+                        <option value="ҚМЖ">ҚМЖ (Қысқа мерзімді жоспар)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Файлдың аты</label>
+                    <input type="text" id="fileName" required placeholder="Мысалы: 5-сынып Математика БЖБ-1" 
+                        class="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none text-sm">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Уақыты (Күні)</label>
+                    <input type="datetime-local" id="fileTime" required
+                        class="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none text-sm text-gray-600">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Файлды қою</label>
+                    <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-xl hover:border-indigo-500 transition-colors cursor-pointer relative bg-gray-50">
+                        <div class="space-y-1 text-center">
+                            <i class="fa-solid fa-file-lines text-gray-400 text-3xl mb-2"></i>
+                            <div class="flex text-sm text-gray-600">
+                                <label for="fileInput" class="relative cursor-pointer rounded-md font-medium text-indigo-600 hover:text-indigo-500">
+                                    <span>Файл таңдау</span>
+                                    <input id="fileInput" type="file" required class="sr-only" onchange="updateFileInputLabel()">
+                                </label>
+                            </div>
+                            <p id="fileLabel" class="text-xs text-gray-500">Құжат немесе сурет тіркеңіз</p>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-3 px-4 rounded-xl transition-all shadow-md flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-floppy-disk"></i> Қоржынға сақтау
+                </button>
+            </form>
+        </section>
+
+        <!-- Оң жақ блок: Бәрі, БЖБ, ТЖБ, ҚМЖ Мәзірлері -->
+        <section class="lg:col-span-2 space-y-6">
+            
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 space-y-4">
+                <!-- Мәзірлер (Tabs) -->
+                <div class="flex flex-wrap gap-2 border-b border-gray-100 pb-3">
+                    <button onclick="switchTab('Барлығы')" id="tab-Барлығы" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-medium transition-all bg-indigo-600 text-white shadow-sm">
+                        <i class="fa-solid fa-folder-open mr-1.5"></i> Барлығы
+                    </button>
+                    <button onclick="switchTab('БЖБ')" id="tab-БЖБ" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-medium transition-all text-gray-600 hover:bg-gray-100">
+                        БЖБ мәзірі
+                    </button>
+                    <button onclick="switchTab('ТЖБ')" id="tab-ТЖБ" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-medium transition-all text-gray-600 hover:bg-gray-100">
+                        ТЖБ мәзірі
+                    </button>
+                    <button onclick="switchTab('ҚМЖ')" id="tab-ҚМЖ" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-medium transition-all text-gray-600 hover:bg-gray-100">
+                        ҚМЖ мәзірі
+                    </button>
+                </div>
+
+                <!-- Іздеу және Сүзгі -->
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-gray-400 text-sm"></i>
+                        <input type="text" id="searchBar" oninput="filterAndRender()" placeholder="Файл атауы бойынша іздеу..." 
+                            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none text-sm">
+                    </div>
+                    
+                    <div class="flex items-center gap-2 min-w-[160px]">
+                        <label class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Сүзгі:</label>
+                        <select id="timeFilter" onchange="filterAndRender()" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 bg-gray-50 text-sm font-medium focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                            <option value="барлығы">Барлық уақыт</option>
+                            <option value="соңғы">🕒 Соңғы сақталғандар</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Файлдар тізімі -->
+            <div id="fileListContainer" class="space-y-3"></div>
+
+        </section>
+    </main>
+
+    <script>
+        // Браузер жадынан (LocalStorage) файлдарды жүктеу, егер бос болса - бос архив ашу
+        let storageFiles = JSON.parse(localStorage.getItem('saqtyq_mughalim_data')) || [];
+        let currentActiveTab = 'Барлығы';
+
+        function updateFileInputLabel() {
+            const input = document.getElementById('fileInput');
+            const label = document.getElementById('fileLabel');
+            if (input.files.length > 0) {
+                label.innerHTML = `<span class="text-indigo-600 font-medium">${input.files[0].name}</span> дайын`;
+            }
+        }
+
+        // Жаңа файлды LocalStorage-қа және тізімге сақтау
+        function saveFile(event) {
+            event.preventDefault();
+            
+            const category = document.getElementById('fileCategory').value;
+            const name = document.getElementById('fileName').value;
+            const time = document.getElementById('fileTime').value;
+            const fileInput = document.getElementById('fileInput');
+
+            if (!fileInput.files[0]) {
+                alert("Файлды жүктеуді ұмыттыңыз!");
+                return;
+            }
+
+            const file = fileInput.files[0];
+            const reader = new FileReader();
+
+            // Файлды ішкі кодқа (Base64 форматқа) айналдырып жадқа сақтау
+            reader.onload = function(e) {
+                const fileDataUrl = e.target.result;
+
+                const newFile = {
+                    id: Date.now(),
+                    name: name,
+                    category: category,
+                    time: time.replace('T', ' '),
+                    fileName: file.name,
+                    fileContent: fileDataUrl, // Нақты файл мазмұны
+                    timestamp: Date.now()
+                };
+
+                try {
+                    storageFiles.unshift(newFile);
+                    // Браузер базасына тұрақты жазу
+                    localStorage.setItem('saqtyq_mughalim_data', JSON.stringify(storageFiles));
+                    
+                    // Форманы тазалау
+                    document.getElementById('fileForm').reset();
+                    document.getElementById('fileLabel').innerText = "Құжат немесе сурет тіркеңіз";
+
+                    filterAndRender();
+                    alert("Файл браузер жадына сәтті сақталды!");
+                } catch(error) {
+                    alert("Қателік: Файл өлшемі өте үлкен! Браузер жадын толтырмау үшін кішірек файл таңдаңыз.");
+                }
+            };
+
+            reader.readAsDataURL(file);
+        }
+
+        function switchTab(tabName) {
+            currentActiveTab = tabName;
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+                btn.classList.add('text-gray-600', 'hover:bg-gray-100');
+            });
+
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.remove('text-gray-600', 'hover:bg-gray-100');
+            activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+
+            filterAndRender();
+        }
+
+        // Шын мәнінде файлды компьютерге жүктеп беру функциясы
+        function downloadFile(id) {
+            const file = storageFiles.find(f => f.id === id);
+            if (!file) return;
+
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.href = file.fileContent;
+            downloadAnchor.download = file.fileName;
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            document.body.removeChild(downloadAnchor);
+        }
+
+        function filterAndRender() {
+            const searchQuery = document.getElementById('searchBar').value.toLowerCase();
+            const timeFilter = document.getElementById('timeFilter').value;
+            const container = document.getElementById('fileListContainer');
+            
+            container.innerHTML = '';
+
+            let filtered = storageFiles;
+            
+            if (currentActiveTab !== 'Барлығы') {
+                filtered = filtered.filter(f => f.category === currentActiveTab);
+            }
+
+            if (searchQuery) {
+                filtered = filtered.filter(f => f.name.toLowerCase().includes(searchQuery));
+            }
+
+            if (timeFilter === 'соңғы') {
+                // Ең соңғы қосылған 3 файлды ғана сүзіп шығару
+                filtered = [...filtered].sort((a, b) => b.timestamp - a.timestamp).slice(0, 3);
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white p-8 text-center rounded-2xl border border-gray-100 text-gray-400">
+                        <i class="fa-regular fa-folder-open text-4xl mb-2 block"></i>
+                        <span class="text-sm">Бұл бөлімде әзірге ештеңе сақталмаған</span>
+                    </div>`;
+                return;
+            }
+
+            filtered.forEach(file => {
+                let badgeColor = "bg-blue-50 text-blue-700 border-blue-100";
+                if (file.category === "ТЖБ") badgeColor = "bg-red-50 text-red-700 border-red-100";
+                if (file.category === "ҚМЖ") badgeColor = "bg-emerald-50 text-emerald-700 border-emerald-100";
+
+                const card = document.createElement('div');
+                card.className = "bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between gap-4 hover:shadow-md transition-all";
+                card.innerHTML = `
+                    <div class="flex items-start space-x-3 min-w-0">
+                        <div class="p-3 bg-gray-50 rounded-xl text-gray-500 flex-shrink-0">
+                            <i class="fa-solid fa-file-invoice text-xl"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap mb-1">
+                                <span class="px-2 py-0.5 text-xs font-semibold rounded-md border ${badgeColor}">${file.category}</span>
+                                <span class="text-xs text-gray-400 flex items-center"><i class="fa-regular fa-clock mr-1"></i> ${file.time}</span>
+                            </div>
+                            <h4 class="font-semibold text-gray-900 truncate text-sm sm:text-base">${file.name}</h4>
+                            <p class="text-xs text-gray-400 truncate mt-0.5"><i class="fa-solid fa-paperclip mr-1"></i> ${file.fileName}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2 flex-shrink-0">
+                        <button onclick="deleteFile(${file.id})" class="p-2 text-gray-400 hover:text-red-500 rounded-lg hover:bg-gray-50 transition-colors" title="Өшіру">
+                            <i class="fa-regular fa-trash-can"></i>
+                        </button>
+                        <button onclick="downloadFile(${file.id})" class="bg-gray-100 hover:bg-indigo-50 hover:text-indigo-600 text-gray-700 p-2 rounded-lg text-sm transition-colors font-medium flex items-center gap-1">
+                            <i class="fa-solid fa-download"></i> <span class="hidden sm:inline">Жүктеу</span>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function deleteFile(id) {
+            if(confirm("Бұл файлды өшіргіңіз келетініне сенімдісіз бе?")) {
+                storageFiles = storageFiles.filter(f => f.id !== id);
+                localStorage.setItem('saqtyq_mughalim_data', JSON.stringify(storageFiles));
+                filterAndRender();
+            }
+        }
+
+        window.onload = function() {
+            filterAndRender();
+        };
+    </script>
+</body>
+</html>
